@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Persamaan Linear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lembar kuis kelas yang tenang, jelas, sedikit hangat
+   IDEA: kertas milimeter blok yang dinilai dengan pulpen merah
+   PICTURE: grafik garis di atas kisi, tanda nilai tulisan tangan merah
+   COLOUR and TYPE: kertas putih, tinta biru tua, kisi biru muda, pulpen merah; Lexend + Caveat
+   LAYOUT: satu kolom tenang, kartu skor besar setelah dikumpulkan */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcfe,#0f1520);--paper:light-dark(#ffffff,#151d2b);--ink:light-dark(#14213d,#e6ecf5);--soft:light-dark(#5a6b88,#9fb0c9);--grid:light-dark(#dce7f5,#22304a);--gridb:light-dark(#b7cbe6,#33476b);--blue:light-dark(#1d4ed8,#7aa2ff);--red:light-dark(#d62828,#ff6b6b);--ok:light-dark(#1b7f3b,#5fd38a);--okbg:light-dark(#e9f7ee,#14301f);--badbg:light-dark(#fdecec,#3a1717);--line:light-dark(#e3e8f0,#26324a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 80px}
+header{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px clamp(18px,3vw,32px)}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.08;margin:0 0 8px;font-weight:600;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 18px}
+.ids{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label.f{display:block;font-size:14px;color:var(--soft)}
+input[type=text]{display:block;width:100%;margin-top:4px;font:16px Lexend,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--gridb);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus-visible,button:focus-visible,.opt input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.err{color:var(--red);font-size:14px;min-height:20px;margin:6px 0 0}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;margin:16px 0;padding:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.meter{flex:1;height:8px;background:var(--grid);border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue);width:0;transition:width .25s}
+.bar span{font-size:14px;color:var(--soft);white-space:nowrap}
+.q{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,28px);margin:0 0 14px}
+.q h2{font-size:17px;font-weight:500;margin:0 0 12px;line-height:1.45}.q h2 b{color:var(--blue);font-weight:600;margin-right:6px}
+.q svg{display:block;width:100%;max-width:320px;height:auto;margin:4px 0 14px;background:var(--paper)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.opt{display:block;cursor:pointer}.opt input{position:absolute;opacity:0}
+.opt span{display:flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--gridb);border-radius:10px;font-variant-numeric:tabular-nums}
+.opt input:checked+span{border-color:var(--blue);background:light-dark(#eaf1ff,#1a2a4d);box-shadow:inset 0 0 0 1px var(--blue)}
+.done .opt{cursor:default}.opt.right span{border-color:var(--ok);background:var(--okbg)}.opt.wrong span{border-color:var(--red);background:var(--badbg)}
+.mark{position:absolute;top:10px;right:16px;font:600 34px/1 Caveat,cursive;color:var(--red);transform:rotate(-8deg)}.mark.ok{color:var(--ok)}
+.ex{display:none;margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--red);background:var(--bg);font-size:15px}.done .ex{display:block}
+.ex.ok{border-color:var(--ok)}
+button{font:500 16px Lexend,sans-serif;min-height:46px;padding:10px 22px;border-radius:10px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--blue)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+#score{display:none;background:var(--paper);border:2px solid var(--red);border-radius:16px;padding:22px clamp(18px,3vw,32px);margin:16px 0;text-align:center}
+#score .big{font:600 clamp(64px,14vw,104px)/1 Caveat,cursive;color:var(--red)}
+#score p{margin:6px 0 14px;color:var(--soft)}#score .actions{justify-content:center}
+.note{font-size:13px;color:var(--soft);margin-top:24px;text-align:center}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Kuis persamaan linear &amp; grafik</h1>
+<p class="sub">10 soal pilihan ganda · tiap soal 10 poin · sekitar 15–20 menit. Kertas coretan boleh, kalkulator tidak perlu.</p>
+<div class="ids">
+<label class="f">Nama lengkap<input type="text" id="nama" autocomplete="name"></label>
+<label class="f">NIM<input type="text" id="nim" inputmode="numeric"></label>
+</div>
+<p class="err" id="errId" role="alert"></p>
+</header>
+<div class="bar"><div class="meter"><i id="prog"></i></div><span id="cnt">0 dari 10 terjawab</span></div>
+<div id="score" aria-live="polite"></div>
+<form id="quiz"></form>
+<div class="actions"><button type="button" id="kirim">Kumpulkan jawaban</button><span class="err" id="errQ" role="alert"></span></div>
+<p class="note">Setelah dikumpulkan, tekan "Salin hasil" lalu kirim ke dosen melalui kanal yang ditentukan.</p>
+</div>
+<script>
+{
+const G=(o)=>{const W=300,H=260,m=22,[x0,x1]=o.xr,[y0,y1]=o.yr;const sx=x=>m+(x-x0)/(x1-x0)*(W-2*m),sy=y=>H-m-(y-y0)/(y1-y0)*(H-2*m);let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.al}">`;
+for(let x=x0;x<=x1;x++){s+=`<line x1="${sx(x)}" y1="${sy(y0)}" x2="${sx(x)}" y2="${sy(y1)}" stroke="var(--grid)"/>`;if(x)s+=`<text x="${sx(x)}" y="${sy(0)+14}" font-size="11" text-anchor="middle" fill="var(--soft)">${x}</text>`}
+for(let y=y0;y<=y1;y++){s+=`<line x1="${sx(x0)}" y1="${sy(y)}" x2="${sx(x1)}" y2="${sy(y)}" stroke="var(--grid)"/>`;if(y)s+=`<text x="${sx(0)-6}" y="${sy(y)+4}" font-size="11" text-anchor="end" fill="var(--soft)">${y}</text>`}
+s+=`<line x1="${sx(x0)}" y1="${sy(0)}" x2="${sx(x1)}" y2="${sy(0)}" stroke="var(--soft)" stroke-width="1.4"/><line x1="${sx(0)}" y1="${sy(y0)}" x2="${sx(0)}" y2="${sy(y1)}" stroke="var(--soft)" stroke-width="1.4"/><text x="${sx(x1)-4}" y="${sy(0)-6}" font-size="12" text-anchor="end" fill="var(--soft)">x</text><text x="${sx(0)+7}" y="${sy(y1)+12}" font-size="12" fill="var(--soft)">y</text>`;
+o.lines.forEach((l,i)=>{let a=x0,b=x1;const f=l.f;const clip=x=>Math.max(y0,Math.min(y1,f(x)));const pts=[];for(let x=x0;x<=x1+1e-9;x+=0.05){const y=f(x);if(y>=y0-1e-9&&y<=y1+1e-9)pts.push(sx(x).toFixed(1)+","+sy(y).toFixed(1))}
+const c=i?"var(--red)":"var(--blue)";s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" ${l.d?'stroke-dasharray="7 5"':''}/>`;if(l.lab)s+=`<text x="${sx(l.lx)}" y="${sy(f(l.lx))+l.dy}" font-size="13" font-weight="600" fill="${c}">${l.lab}</text>`});
+(o.pts||[]).forEach(p=>s+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.5" fill="var(--ink)" stroke="var(--paper)" stroke-width="2"/>`);return s+`</svg>`};
+const Q=[
+{t:"Penyelesaian dari 3x − 7 = 8 adalah …",o:["x = 3","x = 5","x = −5","x = 15"],a:1,e:"3x = 8 + 7 = 15, jadi x = 15 ÷ 3 = 5."},
+{t:"Nilai x yang memenuhi 2(x + 3) = x + 10 adalah …",o:["x = 2","x = 4","x = 8","x = 16/3"],a:1,e:"2x + 6 = x + 10, sehingga 2x − x = 10 − 6, jadi x = 4."},
+{t:"Gradien garis y = −4x + 1 adalah …",o:["1","4","−4","−1/4"],a:2,e:"Pada bentuk y = mx + c, gradien adalah m. Di sini m = −4."},
+{t:"Gradien garis yang melalui titik (1, 2) dan (3, 8) adalah …",o:["2","3","6","1/3"],a:1,e:"m = (8 − 2) / (3 − 1) = 6 / 2 = 3."},
+{t:"Garis 2x + 3y = 12 memotong sumbu y di titik …",o:["(0, 4)","(6, 0)","(0, 12)","(4, 0)"],a:0,e:"Di sumbu y, x = 0. Maka 3y = 12, y = 4. Titiknya (0, 4). (6, 0) adalah titik potong sumbu x."},
+{t:"Penyelesaian sistem persamaan x + y = 7 dan x − y = 1 adalah …",o:["x = 3, y = 4","x = 4, y = 3","x = 5, y = 2","x = 6, y = 1"],a:1,e:"Jumlahkan kedua persamaan: 2x = 8, x = 4. Lalu y = 7 − 4 = 3."},
+{t:"Persamaan garis pada grafik berikut adalah …",g:{al:"Garis melalui titik (0, −1) dan (2, 3)",xr:[-2,4],yr:[-3,5],lines:[{f:x=>2*x-1}],pts:[[0,-1],[2,3]]},o:["y = 2x + 1","y = ½x − 1","y = 2x − 1","y = −2x − 1"],a:2,e:"Garis melalui (0, −1) dan (2, 3). Gradien m = (3 − (−1)) / (2 − 0) = 2, memotong sumbu y di −1. Jadi y = 2x − 1."},
+{t:"Grafik berikut menunjukkan garis g₁ dan g₂. Penyelesaian sistem persamaan kedua garis adalah …",g:{al:"Dua garis berpotongan, g1 naik dan g2 turun",xr:[-2,4],yr:[-2,6],lines:[{f:x=>x+1,lab:"g₁",lx:3.1,dy:-8},{f:x=>-2*x+4,d:1,lab:"g₂",lx:-1.6,dy:4}]},o:["(2, 1)","(0, 1)","(2, 0)","(1, 2)"],a:3,e:"Penyelesaian sistem = titik potong kedua garis, yaitu (1, 2). Cek: g₁ y = x + 1 = 2 dan g₂ y = −2x + 4 = 2."},
+{t:"Persamaan garis yang sejajar dengan y = 3x + 2 dan melalui titik (0, −5) adalah …",o:["y = −3x − 5","y = 3x + 5","y = 3x − 5","y = −⅓x − 5"],a:2,e:"Garis sejajar punya gradien sama, m = 3. Melalui (0, −5) berarti c = −5. Jadi y = 3x − 5."},
+{t:"Garis pada grafik berikut memotong sumbu x di titik …",g:{al:"Garis turun melalui (0, 3) dan (3, 0)",xr:[-2,5],yr:[-2,5],lines:[{f:x=>-x+3}]},o:["(0, 3)","(3, 0)","(−3, 0)","(1, 2)"],a:1,e:"Garis ini y = −x + 3. Di sumbu x, y = 0, jadi x = 3. Titiknya (3, 0). (0, 3) adalah titik potong sumbu y."}
+];
+const form=document.getElementById("quiz"),KEY="kuis-pl-v1";
+form.innerHTML=Q.map((q,i)=>`<fieldset class="q" id="q${i}" style="border:1px solid var(--line)"><legend style="position:absolute;opacity:0">Soal ${i+1}</legend><h2><b>${i+1}.</b>${q.t}</h2>${q.g?G(q.g):""}<div class="opts">${q.o.map((o,j)=>`<label class="opt" data-j="${j}"><input type="radio" name="s${i}" value="${j}"><span>${String.fromCharCode(65+j)}.&nbsp; ${o}</span></label>`).join("")}</div><p class="ex"></p></fieldset>`).join("");
+const ans=()=>Q.map((q,i)=>{const c=form.querySelector(`input[name=s${i}]:checked`);return c?+c.value:null});
+const upd=()=>{const n=ans().filter(v=>v!==null).length;document.getElementById("prog").style.width=n*10+"%";document.getElementById("cnt").textContent=`${n} dari 10 terjawab`;document.getElementById("errQ").textContent="";try{localStorage.setItem(KEY,JSON.stringify({a:ans(),n:nama.value,m:nim.value}))}catch(e){}};
+const nama=document.getElementById("nama"),nim=document.getElementById("nim");
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d){nama.value=d.n||"";nim.value=d.m||"";(d.a||[]).forEach((v,i)=>{if(v!==null){const r=form.querySelector(`input[name=s${i}][value="${v}"]`);if(r)r.checked=true}})}}catch(e){}
+form.addEventListener("change",upd);[nama,nim].forEach(el=>el.addEventListener("input",()=>{document.getElementById("errId").textContent="";upd()}));upd();
+let hasil="";
+document.getElementById("kirim").addEventListener("click",()=>{
+ const eI=document.getElementById("errId"),eQ=document.getElementById("errQ");
+ if(!nama.value.trim()||!nim.value.trim()){eI.textContent="Isi nama dan NIM dulu sebelum mengumpulkan.";(nama.value.trim()?nim:nama).focus();return}
+ const A=ans(),kosong=A.map((v,i)=>v===null?i+1:0).filter(Boolean);
+ if(kosong.length){eQ.textContent="Belum dijawab: soal "+kosong.join(", ")+".";document.getElementById("q"+(kosong[0]-1)).scrollIntoView({behavior:"smooth",block:"center"});return}
+ let skor=0;form.classList.add("done");
+ Q.forEach((q,i)=>{const fs=document.getElementById("q"+i),ok=A[i]===q.a;if(ok)skor+=10;
+  fs.querySelectorAll("input").forEach(r=>r.disabled=true);
+  fs.querySelector(`.opt[data-j="${q.a}"]`).classList.add("right");if(!ok)fs.querySelector(`.opt[data-j="${A[i]}"]`).classList.add("wrong");
+  const m=document.createElement("span");m.className="mark"+(ok?" ok":"");m.textContent=ok?"✓":"✗";m.setAttribute("aria-label",ok?"benar":"salah");fs.appendChild(m);
+  const ex=fs.querySelector(".ex");ex.textContent=(ok?"Benar. ":"Jawaban benar: "+String.fromCharCode(65+q.a)+". ")+q.e;if(ok)ex.classList.add("ok")});
+ const benar=skor/10;
+ hasil=`Kuis Persamaan Linear & Grafik\nNama: ${nama.value.trim()}\nNIM: ${nim.value.trim()}\nNilai: ${skor} (${benar}/10 benar)\nJawaban: ${A.map((v,i)=>(i+1)+String.fromCharCode(65+v)).join(" ")}`;
+ const sc=document.getElementById("score");sc.style.display="block";
+ sc.innerHTML=`<div class="big">${skor}</div><p></p><div class="actions"><button type="button" id="salin">Salin hasil</button><button type="button" class="ghost" id="ulang">Kerjakan ulang</button></div><p class="err" id="info" style="color:var(--soft)"></p>`;
+ sc.querySelector("p").textContent=`${nama.value.trim()} · ${benar} dari 10 soal benar. Pembahasan ada di bawah setiap soal.`;
+ [nama,nim].forEach(el=>el.disabled=true);document.getElementById("kirim").style.display="none";
+ sc.scrollIntoView({behavior:"smooth",block:"start"});
+ document.getElementById("salin").addEventListener("click",()=>{const inf=document.getElementById("info");navigator.clipboard.writeText(hasil).then(()=>inf.textContent="Hasil tersalin. Tempel di chat atau email ke dosen.").catch(()=>{inf.textContent="Gagal menyalin otomatis. Salin teks ini: "+hasil.replace(/\n/g," | ")})});
+ document.getElementById("ulang").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()});
+});
+}
+</script>
+</body>
+</html>
